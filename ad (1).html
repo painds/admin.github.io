@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>cutzbyHazze | Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, push, remove, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBlirRiiNPpdqmTAmq6DsSq8mCUlgBHgVc",
+  authDomain: "lilemir-new.firebaseapp.com",
+  databaseURL: "https://lilemir-new-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "lilemir-new",
+  storageBucket: "lilemir-new.firebasestorage.app",
+  messagingSenderId: "339863121380",
+  appId: "1:339863121380:web:123195552e821b085e6bf1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+window._fbDb=db;window._fbRef=ref;window._fbSet=set;window._fbGet=get;
+window._fbOnValue=onValue;window._fbPush=push;window._fbRemove=remove;window._fbUpdate=update;
+window._fbReady=true;
+window.dispatchEvent(new Event('fbReady'));
+</script>
+
+<style>
+:root{
+  --red:#ff3b30;--rl:rgba(255,59,48,.1);--rg:rgba(255,59,48,.18);
+  --bg:#0a0a0c;--card:#111115;--card2:#17171c;--card3:#1e1e25;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --t1:#f0ede8;--t2:#c8c5c0;--t3:rgba(240,237,232,.45);--t4:rgba(240,237,232,.2);
+  --green:#30d158;--blue:#0a84ff;--yellow:#ffd60a;
+  --r-lg:22px;--r-xl:28px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--t1);font-family:'Manrope',sans-serif;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font-family:'Manrope',sans-serif}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+
+/* HEADER */
+.a-header{position:sticky;top:0;z-index:50;background:rgba(10,10,12,.95);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.a-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px}
+.a-logo span{color:var(--red)}
+.a-badge{font-size:10px;font-weight:800;color:var(--red);border:1px solid rgba(255,59,48,.3);border-radius:6px;padding:2px 7px;margin-left:8px;text-transform:uppercase;letter-spacing:1px}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(48,209,88,.2);animation:pulse 2s infinite}
+
+/* NAV */
+.a-nav{display:flex;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--border);padding:0 6px}
+.a-nav::-webkit-scrollbar{display:none}
+.nav-tab{flex-shrink:0;padding:13px 14px;font-size:12px;font-weight:800;cursor:pointer;color:var(--t3);border:none;border-bottom:2px solid transparent;background:transparent;transition:all .2s;white-space:nowrap;letter-spacing:.2px}
+.nav-tab.on{color:var(--t1);border-color:var(--red)}
+
+/* SECTIONS */
+.a-section{display:none;padding:18px 16px;max-width:660px;margin:0 auto;width:100%}
+.a-section.on{display:block}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;color:var(--t1);margin-bottom:4px}
+.sec-sub{font-size:12px;color:var(--t3);font-weight:600;margin-bottom:18px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);overflow:hidden;margin-bottom:14px}
+.card-hd{padding:15px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-hd-title{font-size:13px;font-weight:800;color:var(--t1)}
+.card-bd{padding:18px}
+
+/* STATS */
+.stats-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-c{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;text-align:center}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1;margin-bottom:4px}
+.stat-l{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px}
+
+/* APPT CARD */
+.appt-c{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:10px}
+.appt-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.appt-row:last-of-type{border-bottom:none}
+.appt-row span:first-child{color:var(--t3);font-weight:600}
+.appt-row span:last-child{font-weight:800;color:var(--t1)}
+.appt-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.b-active{background:rgba(48,209,88,.12);color:var(--green);border:1px solid rgba(48,209,88,.25)}
+.b-cancel{background:var(--rl);color:var(--red);border:1px solid rgba(255,59,48,.25)}
+.b-done{background:rgba(255,255,255,.05);color:var(--t3);border:1px solid var(--border)}
+
+/* BUTTONS */
+.btn{padding:9px 14px;border-radius:12px;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;cursor:pointer;border:1px solid var(--border);transition:all .18s;line-height:1}
+.btn:active{transform:scale(.93)}
+.btn-r{background:var(--rl);color:var(--red);border-color:rgba(255,59,48,.3)}
+.btn-g{background:rgba(48,209,88,.1);color:var(--green);border-color:rgba(48,209,88,.25)}
+.btn-y{background:rgba(255,214,10,.1);color:var(--yellow);border-color:rgba(255,214,10,.25)}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--t3)}
+.btn-main{width:100%;padding:15px;background:var(--red);color:#fff;font-size:14px;font-weight:800;border:none;border-radius:16px;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-main:hover{background:#ff6259}
+.btn-main:active{transform:scale(.96)}
+.btn-main:disabled{background:var(--card3);color:var(--t3);cursor:not-allowed;transform:none}
+
+/* INPUT */
+.inp{width:100%;padding:13px 15px;background:rgba(255,255,255,.04);border:1.5px solid var(--border);border-radius:14px;color:var(--t1);font-size:14px;font-weight:600;outline:none;transition:border-color .2s;margin-bottom:12px}
+.inp:focus{border-color:var(--red)}
+.inp::placeholder{color:var(--t4)}
+.lbl{display:block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:7px}
+
+/* FILTER */
+.filter-row{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.filter-row::-webkit-scrollbar{display:none}
+.f-chip{flex-shrink:0;padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--t3);cursor:pointer;transition:all .18s}
+.f-chip.on{color:var(--t1);border-color:var(--border2);background:rgba(255,255,255,.08)}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap input{padding-left:40px;margin-bottom:0}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--t4);font-size:14px}
+
+/* DAY GRID */
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.day-cell{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.04);border:1.5px solid var(--border);cursor:pointer;transition:all .18s}
+.day-cell .dc-n{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--t1);line-height:1}
+.day-cell .dc-d{font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase}
+.day-cell.closed{background:rgba(255,59,48,.1);border-color:rgba(255,59,48,.35)}
+.day-cell.closed .dc-n,.day-cell.closed .dc-d{color:var(--red)}
+.day-cell.weekend{background:rgba(255,214,10,.06);border-color:rgba(255,214,10,.2);cursor:default}
+.day-cell.weekend .dc-n,.day-cell.weekend .dc-d{color:var(--yellow);opacity:.6}
+
+/* SVC */
+.svc-item{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)}
+.svc-item:last-child{border-bottom:none;padding-bottom:0}
+
+/* BAN */
+.ban-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.ban-item:last-child{border-bottom:none}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:48px 0;color:var(--t3)}
+.empty-state i{font-size:36px;margin-bottom:14px;display:block;opacity:.4}
+.empty-state p{font-size:14px;font-weight:700}
+
+/* PBAR */
+.pbar-wrap{margin-bottom:12px}
+.pbar-top{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px}
+.pbar-top span:first-child{color:var(--t3);font-weight:600}
+.pbar-top span:last-child{font-weight:800;color:var(--t1)}
+.pbar{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+
+/* TOAST */
+#toast{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card3);color:var(--t1);border:1px solid var(--border);border-radius:14px;padding:12px 22px;font-size:13px;font-weight:700;z-index:9999;white-space:nowrap;box-shadow:0 8px 40px rgba(0,0,0,.4)}
+
+/* LOADING */
+#loadingOverlay{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .4s}
+#loadingOverlay.hide{opacity:0;pointer-events:none}
+.load-logo{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;color:var(--t1)}
+.load-logo span{color:var(--red)}
+
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fu{animation:fadeUp .3s ease}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loadingOverlay">
+  <div class="load-logo">cutzby<span>Hazze</span></div>
+  <div class="spinner" style="border-top-color:var(--red)"></div>
+</div>
+
+<!-- HEADER -->
+<div class="a-header">
+  <div>
+    <span class="a-logo">cutzby<span>Hazze</span></span>
+    <span class="a-badge">Admin</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span id="liveCount" style="font-size:11px;font-weight:800;color:var(--green)">● Canlı</span>
+    <div class="pulse-dot"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="a-nav">
+  <button class="nav-tab on" onclick="sw('appts',this)"><i class="fas fa-calendar" style="margin-right:5px"></i>Randevular</button>
+  <button class="nav-tab" onclick="sw('dash',this)"><i class="fas fa-chart-bar" style="margin-right:5px"></i>Dashboard</button>
+  <button class="nav-tab" onclick="sw('hours',this)"><i class="fas fa-clock" style="margin-right:5px"></i>Saatler</button>
+  <button class="nav-tab" onclick="sw('closed',this)"><i class="fas fa-ban" style="margin-right:5px"></i>Kapalı Günler</button>
+  <button class="nav-tab" onclick="sw('svcs',this)"><i class="fas fa-cut" style="margin-right:5px"></i>Hizmetler</button>
+  <button class="nav-tab" onclick="sw('banned',this)"><i class="fas fa-user-slash" style="margin-right:5px"></i>Banlı</button>
+  <button class="nav-tab" id="collabTab" onclick="sw('collabs',this)"><i class="fas fa-handshake" style="margin-right:5px"></i>Başvurular <span id="collabBadge" style="display:none;background:var(--red);color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;margin-left:2px">0</span></button>
+</div>
+
+<!-- ═══ RANDEVULAR ═══ -->
+<div class="a-section on" id="sec-appts">
+  <div class="sec-title">Randevular</div>
+  <div class="sec-sub">Gerçek zamanlı · Firebase</div>
+  <div class="filter-row" id="filterRow">
+    <div class="f-chip on" onclick="setFilter('all',this)">Hepsi</div>
+    <div class="f-chip" onclick="setFilter('active',this)">Aktif</div>
+    <div class="f-chip" onclick="setFilter('cancelled',this)">İptal</div>
+    <div class="f-chip" onclick="setFilter('completed',this)">Tamamlandı</div>
+  </div>
+  <div class="search-wrap">
+    <i class="fas fa-search search-icon"></i>
+    <input type="text" class="inp" id="searchInp" placeholder="Numara veya hizmet ara..." oninput="renderAppts()">
+  </div>
+  <div id="apptList"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Yükleniyor...</p></div></div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div class="a-section" id="sec-dash">
+  <div class="sec-title">Dashboard</div>
+  <div class="sec-sub">Genel bakış</div>
+  <div class="stats-g" id="statsGrid"></div>
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-title">⏰ Bugünkü Randevular</div><div id="todayBadge" style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--red)"></div></div>
+    <div class="card-bd" id="todayList"></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-title">📊 Durum Dağılımı</div></div>
+    <div class="card-bd" id="statusChart"></div>
+  </div>
+</div>
+
+<!-- ═══ ÇALIŞMA SAATLERİ ═══ -->
+<div class="a-section" id="sec-hours">
+  <div class="sec-title">Çalışma Saatleri</div>
+  <div class="sec-sub">12:00 – 20:00 arası, tam saatler</div>
+  <div class="card">
+    <div class="card-bd">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+        <div><label class="lbl">Açılış</label><input type="time" class="inp" id="startH" style="margin-bottom:0"></div>
+        <div><label class="lbl">Kapanış</label><input type="time" class="inp" id="endH" style="margin-bottom:0"></div>
+      </div>
+      <button class="btn-main" onclick="saveHours()">Saatleri Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KAPALI GÜNLER ═══ -->
+<div class="a-section" id="sec-closed">
+  <div class="sec-title">Kapalı Günler</div>
+  <div class="sec-sub">Pazar & Pazartesi otomatik kapalı · Ek günler tıklayarak kapat</div>
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-hd-title">Sonraki 21 Gün</div>
+      <button class="btn btn-ghost" onclick="clearClosedExtra()" style="font-size:11px">Temizle</button>
+    </div>
+    <div class="card-bd">
+      <div style="display:flex;gap:12px;margin-bottom:10px;font-size:11px;font-weight:700">
+        <span style="color:var(--red)">🔴 Kapalı (tıklayın)</span>
+        <span style="color:var(--yellow)">🟡 Haftasonu (otomatik)</span>
+      </div>
+      <div class="day-grid" id="dayGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HİZMETLER ═══ -->
+<div class="a-section" id="sec-svcs">
+  <div class="sec-title">Hizmetler</div>
+  <div class="sec-sub">Mevcut hizmetleri düzenle</div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-hd"><div class="card-hd-title">➕ Yeni Hizmet</div></div>
+    <div class="card-bd">
+      <label class="lbl">Hizmet Adı</label>
+      <input type="text" class="inp" id="svcName" placeholder="Örn: Saç Kesimi">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label class="lbl">Fiyat (₺)</label><input type="number" class="inp" id="svcPrice" placeholder="600" style="margin-bottom:0"></div>
+        <div><label class="lbl">Süre (dk)</label><input type="number" class="inp" id="svcDur" placeholder="60" style="margin-bottom:0"></div>
+      </div>
+      <button class="btn-main" onclick="addSvc()" style="margin-top:14px">Hizmet Ekle</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-title">Mevcut Hizmetler</div></div>
+    <div class="card-bd" id="svcList"></div>
+  </div>
+</div>
+
+<!-- ═══ BANLI ═══ -->
+<div class="a-section" id="sec-banned">
+  <div class="sec-title">Banlı Numaralar</div>
+  <div class="sec-sub">Banlı numaralar randevu alamaz</div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-hd"><div class="card-hd-title">Numara Banla</div></div>
+    <div class="card-bd">
+      <label class="lbl">Telefon (5XXXXXXXXX)</label>
+      <input type="tel" class="inp" id="banPhone" placeholder="5XX XXX XX XX" maxlength="10"
+        oninput="let v=this.value.replace(/\D/g,'');if(v.length>0&&v[0]!=='5')v=v.slice(1);this.value=v;">
+      <label class="lbl">Sebep</label>
+      <input type="text" class="inp" id="banReason" placeholder="İsteğe bağlı...">
+      <button class="btn-main" onclick="banNum()">Numarayı Banla 🔒</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-hd-title">Banlı Liste</div></div>
+    <div class="card-bd" id="banList"></div>
+  </div>
+</div>
+
+
+<!-- ═══ BAŞVURULAR ═══ -->
+<div class="a-section" id="sec-collabs">
+  <div class="sec-title">İşbirliği Başvuruları</div>
+  <div class="sec-sub">Siteden gelen mesajlar · Gerçek zamanlı</div>
+  <div id="collabList"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Yükleniyor...</p></div></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── CALLMEBOT ──────────────────────────────────────
+const WA_APIKEY='3899580';
+async function sendWA(toPhone,message){
+  let dest=toPhone.replace(/\D/g,'');
+  if(dest.length===10) dest='90'+dest;
+  else if(dest.startsWith('0')&&dest.length===11) dest='9'+dest;
+  const encoded=encodeURIComponent(message);
+  return new Promise(resolve=>{
+    const img=new Image();
+    img.onload=img.onerror=()=>resolve();
+    img.src=`https://api.callmebot.com/whatsapp.php?phone=${dest}&text=${encoded}&apikey=${WA_APIKEY}`;
+    setTimeout(resolve,5000);
+  });
+}
+
+// ─── FIREBASE HELPERS ───────────────────────────────
+function fbDb(){return window._fbDb}
+function fbRef(path){return window._fbRef(fbDb(),path)}
+async function fbGet(path){const s=await window._fbGet(fbRef(path));return s.val()}
+async function fbSet(path,val){return window._fbSet(fbRef(path),val)}
+function fbListen(path,cb){window._fbOnValue(fbRef(path),snap=>cb(snap.val()))}
+
+// ─── UTILS ──────────────────────────────────────────
+function toast(msg,dur=2800){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.display='block';
+  clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',dur);
+}
+function fmtDate(ds){
+  const d=new Date(ds+'T12:00:00');
+  const dn=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const mn=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  return `${dn[d.getDay()]}, ${d.getDate()} ${mn[d.getMonth()]}`;
+}
+function fmtPhone(p){
+  const d=p.replace(/\D/g,'');
+  if(d.length===10) return d.replace(/(\d{3})(\d{3})(\d{2})(\d{2})/,'$1 $2 $3 $4');
+  return p;
+}
+
+// ─── ALL APPOINTMENTS (live) ─────────────────────────
+let ALL_APPTS={};
+let curFilter='all';
+
+function sw(id,btn){
+  document.querySelectorAll('.a-section').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='dash') renderDash();
+  if(id==='hours') loadHours();
+  if(id==='closed') renderDayGrid();
+  if(id==='svcs') renderSvcs();
+  if(id==='banned') renderBanned();
+  if(id==='collabs') renderCollabs();
+}
+
+function setFilter(f,el){
+  curFilter=f;
+  document.querySelectorAll('.f-chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  renderAppts();
+}
+
+function renderAppts(){
+  let appts=Object.values(ALL_APPTS);
+  const q=(document.getElementById('searchInp')?.value||'').toLowerCase().trim();
+  if(curFilter!=='all') appts=appts.filter(a=>a.status===curFilter);
+  if(q) appts=appts.filter(a=>(a.phone||'').includes(q)||(a.service||'').toLowerCase().includes(q));
+  appts=appts.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+
+  const c=document.getElementById('apptList');
+  if(!appts.length){
+    c.innerHTML=`<div class="empty-state"><i class="fas fa-calendar-times"></i><p>Randevu bulunamadı</p></div>`;
+    return;
+  }
+  c.innerHTML=appts.map(a=>`
+    <div class="appt-c fu">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--t1)">${fmtDate(a.date)} <span style="color:var(--red)">${a.time}</span></div>
+        <span class="badge ${a.status==='active'?'b-active':a.status==='cancelled'?'b-cancel':'b-done'}">
+          ${a.status==='active'?'● Aktif':a.status==='cancelled'?'✕ İptal':'✓ Tamam'}
+        </span>
+      </div>
+      <div class="appt-row"><span>Numara</span><span>${fmtPhone(a.phone||'')}</span></div>
+      <div class="appt-row"><span>Hizmet</span><span>${a.service}</span></div>
+      <div class="appt-row"><span>Ücret</span><span>₺${a.price}${a.tip>0?' + ₺'+a.tip+' 💚':''}</span></div>
+      <div class="appt-row"><span>Alım Zamanı</span><span style="font-size:11px;color:var(--t3)">${a.createdAt?new Date(a.createdAt).toLocaleString('tr-TR'):'—'}</span></div>
+      <div class="appt-actions">
+        ${a.status==='active'?`
+          <button class="btn btn-g" onclick="completeA('${a.id}')">✓ Tamamla</button>
+          <button class="btn btn-r" onclick="cancelA('${a.id}')">✕ İptal</button>`:''}
+        <button class="btn btn-y" onclick="quickBan('${a.phone||''}')">🔒 Ban</button>
+        <button class="btn btn-ghost" onclick="delA('${a.id}')">🗑 Sil</button>
+      </div>
+    </div>`).join('');
+}
+
+async function completeA(id){
+  await fbSet('hz_appts/'+id+'/status','completed');
+  toast('✓ Tamamlandı');
+}
+async function cancelA(id){
+  if(!confirm('İptal et?'))return;
+  const a=ALL_APPTS[id];
+  await fbSet('hz_appts/'+id+'/status','cancelled');
+  if(a){
+    sendWA(a.phone,`❌ *LE BLENDZ - Randevu İptali*\n\nRandevunuz iptal edildi.\n✂️ ${a.service}\n📅 ${fmtDate(a.date)}\n🕐 ${a.time}\n\nYeni randevu için siteye gelin. 💈`);
+  }
+  toast('İptal edildi · WhatsApp gönderildi');
+}
+async function delA(id){
+  if(!confirm('Kalıcı sil?'))return;
+  await fbSet('hz_appts/'+id,null);
+  toast('Silindi');
+}
+
+function renderDash(){
+  const appts=Object.values(ALL_APPTS);
+  const today=new Date().toISOString().split('T')[0];
+  const active=appts.filter(a=>a.status==='active');
+  const todayA=appts.filter(a=>a.date===today&&a.status!=='cancelled');
+  const completed=appts.filter(a=>a.status==='completed');
+  const cancelled=appts.filter(a=>a.status==='cancelled');
+  const rev=appts.filter(a=>a.status!=='cancelled').reduce((s,a)=>s+(a.price||0)+(a.tip||0),0);
+  const tipRev=appts.filter(a=>a.status!=='cancelled').reduce((s,a)=>s+(a.tip||0),0);
+
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-c"><div class="stat-n" style="color:var(--blue)">${appts.length}</div><div class="stat-l">Toplam</div></div>
+    <div class="stat-c"><div class="stat-n" style="color:var(--green)">${active.length}</div><div class="stat-l">Aktif</div></div>
+    <div class="stat-c"><div class="stat-n" style="color:var(--yellow)">${todayA.length}</div><div class="stat-l">Bugün</div></div>
+    <div class="stat-c"><div class="stat-n" style="color:var(--red)">₺${rev.toLocaleString('tr')}</div><div class="stat-l">Gelir</div></div>
+  `;
+  document.getElementById('todayBadge').textContent=todayA.length;
+  if(!todayA.length){
+    document.getElementById('todayList').innerHTML=`<div class="empty-state"><i class="fas fa-calendar-times"></i><p>Bugün randevu yok</p></div>`;
+  }else{
+    document.getElementById('todayList').innerHTML=todayA.sort((a,b)=>a.time.localeCompare(b.time)).map(a=>`
+      <div class="appt-c">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--red)">${a.time}</span>
+          <span class="badge ${a.status==='active'?'b-active':a.status==='cancelled'?'b-cancel':'b-done'}">${a.status==='active'?'Aktif':a.status==='cancelled'?'İptal':'Tamam'}</span>
+        </div>
+        <div class="appt-row"><span>Numara</span><span>${fmtPhone(a.phone||'')}</span></div>
+        <div class="appt-row"><span>Hizmet</span><span>${a.service}</span></div>
+        <div class="appt-row"><span>Ücret</span><span>₺${a.price}${a.tip>0?' + ₺'+a.tip+' 💚':''}</span></div>
+        ${a.status==='active'?`<div class="appt-actions"><button class="btn btn-g" onclick="completeA('${a.id}')">✓ Tamamla</button><button class="btn btn-r" onclick="cancelA('${a.id}')">✕ İptal</button></div>`:''}
+      </div>`).join('');
+  }
+  const total=appts.length||1;
+  document.getElementById('statusChart').innerHTML=`
+    ${pbar('Aktif',active.length,total,'var(--green)')}
+    ${pbar('Tamamlandı',completed.length,total,'var(--blue)')}
+    ${pbar('İptal',cancelled.length,total,'var(--red)')}
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px">
+      <span style="color:var(--t3);font-weight:600">Bahşiş Toplamı</span>
+      <span style="font-weight:800;color:var(--green)">₺${tipRev.toLocaleString('tr')}</span>
+    </div>`;
+}
+function pbar(l,c,t,col){
+  const p=Math.round((c/t)*100);
+  return `<div class="pbar-wrap"><div class="pbar-top"><span>${l}</span><span>${c} (${p}%)</span></div><div class="pbar"><div class="pbar-fill" style="width:${p}%;background:${col}"></div></div></div>`;
+}
+
+// HOURS
+async function loadHours(){
+  let h=await fbGet('hz_hours');
+  if(!h) h={start:'12:00',end:'20:00'};
+  document.getElementById('startH').value=h.start;
+  document.getElementById('endH').value=h.end;
+}
+async function saveHours(){
+  const s=document.getElementById('startH').value;
+  const e=document.getElementById('endH').value;
+  if(!s||!e){toast('Saatleri girin');return}
+  if(s>=e){toast('Açılış kapanıştan önce olmalı');return}
+  await fbSet('hz_hours',{start:s,end:e});
+  toast('✓ Saatler kaydedildi');
+}
+
+// CLOSED DAYS
+async function renderDayGrid(){
+  const g=document.getElementById('dayGrid');
+  const dn=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+  const today=new Date();today.setHours(0,0,0,0);
+  let closedArr=await fbGet('hz_closed')||[];
+  if(!Array.isArray(closedArr)) closedArr=Object.values(closedArr);
+  let html='';
+  for(let i=0;i<21;i++){
+    const d=new Date(today);d.setDate(today.getDate()+i);
+    const ds=d.toISOString().split('T')[0];
+    const dow=d.getDay();
+    const isWeekend=dow===0||dow===1;
+    const isClosed=closedArr.includes(ds);
+    html+=`<div class="day-cell${isClosed?' closed':isWeekend?' weekend':''}" onclick="${isWeekend?'':'toggleDay(\''+ds+'\',this)'}">
+      <span class="dc-d">${dn[dow]}</span><span class="dc-n">${d.getDate()}</span>
+    </div>`;
+  }
+  g.innerHTML=html;
+}
+async function toggleDay(ds,el){
+  let c=await fbGet('hz_closed')||[];
+  if(!Array.isArray(c)) c=Object.values(c);
+  if(c.includes(ds)){c=c.filter(x=>x!==ds);el.classList.remove('closed');toast('Gün açıldı')}
+  else{c.push(ds);el.classList.add('closed');toast('Gün kapatıldı')}
+  await fbSet('hz_closed',c);
+}
+async function clearClosedExtra(){
+  if(!confirm('Ekstra kapalı günleri temizle?'))return;
+  await fbSet('hz_closed',[]);
+  renderDayGrid();toast('Temizlendi');
+}
+
+// SERVICES
+async function renderSvcs(){
+  const svcs=await fbGet('hz_services')||{};
+  const arr=Object.values(svcs);
+  document.getElementById('svcList').innerHTML=!arr.length
+    ?`<div class="empty-state"><i class="fas fa-cut"></i><p>Hizmet yok</p></div>`
+    :arr.map(s=>`
+      <div class="svc-item">
+        <div><div style="font-weight:800;font-size:14px;color:var(--t1)">${s.name}</div><div style="font-size:12px;color:var(--t3)">${s.dur} dk</div></div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--red)">₺${s.price}</span>
+          <button class="btn btn-r" onclick="delSvc('${s.id}')" style="font-size:11px">Sil</button>
+        </div>
+      </div>`).join('');
+}
+async function addSvc(){
+  const name=document.getElementById('svcName').value.trim();
+  const price=parseInt(document.getElementById('svcPrice').value);
+  const dur=parseInt(document.getElementById('svcDur').value);
+  if(!name||!price||!dur){toast('Tüm alanları doldurun');return}
+  const id='svc_'+Date.now();
+  await fbSet('hz_services/'+id,{id,name,price,dur});
+  document.getElementById('svcName').value='';
+  document.getElementById('svcPrice').value='';
+  document.getElementById('svcDur').value='';
+  renderSvcs();toast('✓ Hizmet eklendi');
+}
+async function delSvc(id){
+  if(!confirm('Hizmeti sil?'))return;
+  await fbSet('hz_services/'+id,null);
+  renderSvcs();toast('Silindi');
+}
+
+// BANNED
+async function renderBanned(){
+  const b=await fbGet('hz_banned')||{};
+  const arr=Object.values(b);
+  document.getElementById('banList').innerHTML=!arr.length
+    ?`<div class="empty-state"><i class="fas fa-check-circle"></i><p>Banlı numara yok</p></div>`
+    :arr.map(x=>`
+      <div class="ban-item">
+        <div>
+          <div style="font-weight:800;font-size:14px;color:var(--t1)">${fmtPhone(x.phone)}</div>
+          ${x.reason?`<div style="font-size:12px;color:var(--t3);margin-top:2px">${x.reason}</div>`:''}
+        </div>
+        <button class="btn btn-g" onclick="unban('${x.phone}')" style="font-size:11px">Kaldır</button>
+      </div>`).join('');
+}
+async function banNum(){
+  const phone=document.getElementById('banPhone').value.trim().replace(/\D/g,'');
+  const reason=document.getElementById('banReason').value.trim();
+  if(phone.length!==10||phone[0]!=='5'){toast('Geçerli numara girin');return}
+  await fbSet('hz_banned/'+phone,{phone,reason,at:new Date().toISOString()});
+  document.getElementById('banPhone').value='';
+  document.getElementById('banReason').value='';
+  renderBanned();toast('🔒 Numara banlı listeye eklendi');
+}
+function quickBan(phone){
+  if(!phone){toast('Numara yok');return}
+  const r=prompt('Ban sebebi:')||'';
+  fbSet('hz_banned/'+phone,{phone,reason:r,at:new Date().toISOString()})
+    .then(()=>{toast('🔒 '+fmtPhone(phone)+' banlı');renderBanned();});
+}
+async function unban(phone){
+  await fbSet('hz_banned/'+phone,null);
+  renderBanned();toast('Ban kaldırıldı');
+}
+
+// ─── COLLABS ────────────────────────────────────────
+let ALL_COLLABS={};
+
+async function renderCollabs(){
+  const c=document.getElementById('collabList');
+  const arr=Object.values(ALL_COLLABS).sort((a,b)=>new Date(b.at||0)-new Date(a.at||0));
+  if(!arr.length){
+    c.innerHTML=`<div class="empty-state"><i class="fas fa-inbox"></i><p>Henüz başvuru yok</p></div>`;
+    return;
+  }
+  c.innerHTML=arr.map(m=>`
+    <div class="appt-c fu" style="${m.read?'opacity:.65':'border-left:3px solid var(--red)'}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:8px">
+        <div>
+          <div style="font-weight:900;font-size:15px;color:var(--t1)">${m.name||'—'}</div>
+          <div style="font-size:12px;color:var(--t3);margin-top:2px">${m.at?new Date(m.at).toLocaleString('tr-TR'):'—'}</div>
+        </div>
+        ${m.read?'<span class="badge b-done" style="flex-shrink:0">Okundu</span>':'<span class="badge b-active" style="flex-shrink:0">● Yeni</span>'}
+      </div>
+      <div class="appt-row"><span>İletişim</span><span style="color:var(--blue)">${m.contact||'—'}</span></div>
+      <div style="margin-top:10px;padding:12px;background:rgba(255,255,255,.04);border-radius:12px;font-size:13px;color:var(--t2);line-height:1.6;font-weight:600">${m.message||''}</div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        ${!m.read?`<button class="btn btn-g" onclick="markRead('${m.id}')">✓ Okundu İşaretle</button>`:''}
+        <button class="btn btn-r" onclick="delCollab('${m.id}')">🗑 Sil</button>
+      </div>
+    </div>`).join('');
+}
+async function markRead(id){
+  await fbSet('hz_collabs/'+id+'/read',true);
+  toast('Okundu işaretlendi');
+}
+async function delCollab(id){
+  if(!confirm('Mesajı sil?'))return;
+  await fbSet('hz_collabs/'+id,null);
+  toast('Silindi');
+}
+
+// ─── INIT ───────────────────────────────────────────
+window.addEventListener('fbReady',()=>{
+  // Randevuları gerçek zamanlı dinle
+  fbListen('hz_appts', data=>{
+    ALL_APPTS=data||{};
+    // id field ekle
+    Object.keys(ALL_APPTS).forEach(k=>{ if(!ALL_APPTS[k].id) ALL_APPTS[k].id=k; });
+
+    const activeC=Object.values(ALL_APPTS).filter(a=>a.status==='active').length;
+    document.getElementById('liveCount').textContent=`● ${activeC} Aktif`;
+
+    // Eğer randevular sekmesi açıksa yenile
+    if(document.getElementById('sec-appts').classList.contains('on')) renderAppts();
+    if(document.getElementById('sec-dash').classList.contains('on')) renderDash();
+  });
+
+  // Başvuruları gerçek zamanlı dinle
+  fbListen('hz_collabs', data=>{
+    ALL_COLLABS=data||{};
+    Object.keys(ALL_COLLABS).forEach(k=>{ if(!ALL_COLLABS[k].id) ALL_COLLABS[k].id=k; });
+    const unread=Object.values(ALL_COLLABS).filter(c=>!c.read).length;
+    const badge=document.getElementById('collabBadge');
+    const tab=document.getElementById('collabTab');
+    if(unread>0){badge.textContent=unread;badge.style.display='inline';tab.style.color='var(--red)';}
+    else{badge.style.display='none';tab.style.color='';}
+    if(document.getElementById('sec-collabs').classList.contains('on')) renderCollabs();
+  });
+
+  document.getElementById('loadingOverlay').classList.add('hide');
+  setTimeout(()=>document.getElementById('loadingOverlay').remove(),500);
+
+  // Varsayılan hizmet yükle
+  fbGet('hz_services').then(svcs=>{
+    if(!svcs){
+      fbSet('hz_services',{sac:{id:'sac',name:'Saç Kesimi',price:600,dur:60}});
+    }
+  });
+
+  // Varsayılan saatler
+  fbGet('hz_hours').then(h=>{
+    if(!h) fbSet('hz_hours',{start:'12:00',end:'20:00'});
+  });
+});
+
+setTimeout(()=>{
+  const lo=document.getElementById('loadingOverlay');
+  if(lo) lo.classList.add('hide');
+},6000);
+</script>
+</body>
+</html>
